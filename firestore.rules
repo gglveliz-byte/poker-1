@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function owner() { return request.auth != null && request.auth.uid == uid; }
+      allow get: if owner();
+      allow create, update: if owner()
+        && request.resource.data.keys().hasOnly(['model', 'reasoning', 'autoSend'])
+        && request.resource.data.model in ['gemini-4-hydrogen', 'gpt-6-luna']
+        && request.resource.data.reasoning in ['low', 'medium', 'high']
+        && request.resource.data.autoSend is bool;
+    }
+  }
+}
